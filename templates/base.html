@@ -10,7 +10,10 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/mnemosine.css') }}?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mnemosine.css') }}?v=2">
 </head>
 <body class="{{ '' if utente else 'senza-nav' }}">
 
@@ -30,6 +33,7 @@
     {% endif %}
   </div>
 </header>
+<div class="greca" aria-hidden="true"></div>
 
 <main class="contenitore">
   {% with messaggi = get_flashed_messages(with_categories=true) %}
@@ -61,7 +65,7 @@
       Statistiche</a></li>
     <li><a href="{{ url_for('impostazioni') }}" class="{{ 'attivo' if ep == 'impostazioni' }}">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
-      Impostazioni</a></li>
+      Profilo</a></li>
   </ul>
 </nav>
 {% endif %}

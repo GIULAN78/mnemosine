@@ -48,8 +48,10 @@ def _url_database():
     url = os.environ.get("DATABASE_URL", "").strip()
     if not url:
         return "sqlite:///" + os.path.join(BASE_DIR, "mnemosine.db")
-    if url.startswith("postgres://"):
-        url = "postgresql://" + url[len("postgres://"):]
+    # il driver è psycopg2: senza indicarlo SQLAlchemy 2.1 cercherebbe psycopg 3
+    for prefisso in ("postgres://", "postgresql://"):
+        if url.startswith(prefisso):
+            return "postgresql+psycopg2://" + url[len(prefisso):]
     return url
 
 
