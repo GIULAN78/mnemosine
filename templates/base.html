@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block titolo %}Mnemosine{% endblock %}</title>
+<meta name="description" content="Mnemosine, la tua biblioteca immateriale: libri letti, da leggere e desiderati, con voti e categorie.">
+<meta name="theme-color" content="{{ TEMA.testata }}">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/mnemosine.css') }}?v=1">
+</head>
+<body class="{{ '' if utente else 'senza-nav' }}">
+
+<header class="testata">
+  <div class="testata-interno">
+    <a class="logo" href="{{ url_for('home') }}" aria-label="Mnemosine, pagina iniziale">
+      <img src="{{ url_for('static', filename='icons/icon-192.png') }}" alt="" width="38" height="38">
+      <span>
+        <span class="logo-nome oro-testo">Mnemosine</span>
+        <span class="logo-sotto">La biblioteca immateriale</span>
+      </span>
+    </a>
+    {% if utente %}
+    <a class="avatar" href="{{ url_for('impostazioni') }}" aria-label="Impostazioni e account">
+      {% if utente.foto_url %}<img src="{{ utente.foto_url }}" alt="" referrerpolicy="no-referrer">{% else %}{{ (utente.nome or utente.email)[:1]|upper }}{% endif %}
+    </a>
+    {% endif %}
+  </div>
+</header>
+
+<main class="contenitore">
+  {% with messaggi = get_flashed_messages(with_categories=true) %}
+    {% for categoria, testo in messaggi %}
+      <div class="messaggio {{ categoria }}" role="status">{{ testo }}</div>
+    {% endfor %}
+  {% endwith %}
+  {% block contenuto %}{% endblock %}
+</main>
+
+<footer class="piede">
+  <a href="{{ url_for('privacy') }}">Privacy</a> · <a href="{{ url_for('termini') }}">Termini</a>
+</footer>
+
+{% if utente %}
+{% set ep = request.endpoint or '' %}
+<nav class="nav-basso" aria-label="Navigazione principale">
+  <ul>
+    <li><a href="{{ url_for('home') }}" class="{{ 'attivo' if ep in ('home', 'libro_dettaglio', 'libro_modifica') }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z"/></svg>
+      Biblioteca</a></li>
+    <li><a href="{{ url_for('categorie') }}" class="{{ 'attivo' if ep == 'categorie' }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/></svg>
+      Categorie</a></li>
+    <li><a href="{{ url_for('libro_nuovo') }}" class="nav-piu {{ 'attivo' if ep == 'libro_nuovo' }}" aria-label="Aggiungi un libro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a></li>
+    <li><a href="{{ url_for('statistiche') }}" class="{{ 'attivo' if ep == 'statistiche' }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>
+      Statistiche</a></li>
+    <li><a href="{{ url_for('impostazioni') }}" class="{{ 'attivo' if ep == 'impostazioni' }}">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>
+      Impostazioni</a></li>
+  </ul>
+</nav>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/app.js') }}?v=1" defer></script>
+{% block script_extra %}{% endblock %}
+</body>
+</html>

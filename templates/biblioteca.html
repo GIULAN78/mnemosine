@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block titolo %}La tua biblioteca · Mnemosine{% endblock %}
+
+{% macro qs(stato=none, categoria=none) -%}
+{%- set p = {
+  'q': filtri.q,
+  'formato': filtri.formato,
+  'ordine': (filtri.ordine if filtri.ordine != 'recenti' else ''),
+  'categoria': (filtri.categoria if categoria is none else categoria),
+  'stato': (filtri.stato if stato is none else stato)
+} -%}
+{%- set pulito = {} -%}
+{%- for k, v in p.items() if v -%}{%- set _ = pulito.update({k: v}) -%}{%- endfor -%}
+{{ url_for('home', **pulito) }}
+{%- endmacro %}
+
+{% block contenuto %}
+<form class="ricerca" method="get" action="{{ url_for('home') }}" role="search">
+  <input type="search" name="q" value="{{ filtri.q }}" placeholder="Cerca titolo, autore, ISBN, note…" aria-label="Cerca nella biblioteca">
+  {% if filtri.stato %}<input type="hidden" name="stato" value="{{ filtri.stato }}">{% endif %}
+  {% if filtri.formato %}<input type="hidden" name="formato" value="{{ filtri.formato }}">{% endif %}
+  {% if filtri.categoria %}<input type="hidden" name="categoria" value="{{ filtri.categoria }}">{% endif %}
+  {% if filtri.ordine != 'recenti' %}<input type="hidden" name="ordine" value="{{ filtri.ordine }}">{% endif %}
+  <button class="btn" type="submit">Cerca</button>
+</form>
+
+<nav class="schede-stato" aria-label="Filtra per stato">
+  <a class="scheda-stato {{ 'attiva' if not filtri.stato }}" href="{{ qs(stato='') }}">Tutti <span class="n">{{ totale }}</span></a>
+  {% for k, e in STATI %}
+    <a class="scheda-stato {{ 'attiva' if filtri.stato == k }}" href="{{ qs(stato=k) }}">{{ e }} <span class="n">{{ conteggi.get(k, 0) }}</span></a>
+  {% endfor %}
+</nav>
+
+<details class="filtri" {{ 'open' if filtri.formato or filtri.categoria or filtri.ordine != 'recenti' }}>
+  <summary>Filtri e ordine</summary>
+  <form class="filtri-corpo" method="get" action="{{ url_for('home') }}" data-autosubmit>
+    <input type="hidden" name="q" value="{{ filtri.q }}">
+    <input type="hidden" name="stato" value="{{ filtri.stato }}">
+    <label for="f-formato">Formato</label>
+    <select id="f-formato" name="formato">
+      <option value="">Tutti i formati</option>
+      {% for k, e in FORMATI %}<option value="{{ k }}" {{ 'selected' if filtri.formato == k }}>{{ e }}</option>{% endfor %}
+    </select>
+    <label for="f-categoria">Categoria</label>
+    <select id="f-categoria" name="categoria">
+      <option value="">Tutte le categorie</option>
+      {% for c in categorie %}<option value="{{ c.id }}" {{ 'selected' if filtri.categoria == c.id }}>{{ c.nome }}</option>{% endfor %}
+    </select>
+    <label for="f-ordine">Ordina per</label>
+    <select id="f-ordine" name="ordine">
+      {% for k, e in ORDINI %}<option value="{{ k }}" {{ 'selected' if filtri.ordine == k }}>{{ e }}</option>{% endfor %}
+    </select>
+    <div class="azioni"><a class="btn btn-chiaro btn-piccolo" href="{{ url_for('home') }}">Azzera filtri</a></div>
+  </form>
+</details>
+
+{% if libri %}
+  {% for l in libri %}
+  <article class="scheda libro-card" data-id="{{ l.id }}">
+    <a class="copertina" href="{{ url_for('libro_dettaglio', libro_id=l.id) }}" aria-label="Apri «{{ l.titolo }}»">
+      {% if l.copertina_url %}<img src="{{ l.copertina_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}<span class="copertina-vuota">{{ l.titolo[:1]|upper }}</span>{% endif %}
+    </a>
+    <div class="libro-corpo">
+      <a class="libro-titolo" href="{{ url_for('libro_dettaglio', libro_id=l.id) }}">{{ l.titolo }}</a>
+      <div class="libro-autore">{{ l.autore or 'Autore sconosciuto' }}</div>
+      <div>
+        <span class="badge stato-{{ l.stato }}" data-badge-stato>{{ ETICHETTE_STATO[l.stato] }}</span>
+        <span class="badge">{{ ETICHETTE_FORMATO[l.formato] }}</span>
+      </div>
+      <div class="stelle" data-libro="{{ l.id }}" role="group" aria-label="Voto">
+        {% for i in range(1, 6) %}<button type="button" class="stella{{ ' piena' if l.voto and i <= l.voto }}" data-valore="{{ i }}" aria-label="{{ i }} stelle">★</button>{% endfor %}
+      </div>
+      {% if l.categorie %}<div class="chips">{% for c in l.categorie %}<span class="chip" style="--c: {{ c.colore }}">{{ c.nome }}</span>{% endfor %}</div>{% endif %}
+      <select class="stato-rapido" data-libro="{{ l.id }}" aria-label="Cambia stato">
+        {% for k, e in STATI %}<option value="{{ k }}" {{ 'selected' if k == l.stato }}>{{ e }}</option>{% endfor %}
+      </select>
+    </div>
+  </article>
+  {% endfor %}
+{% elif totale == 0 %}
+  <section class="scheda vuoto">
+    <h2>La memoria è ancora vuota</h2>
+    <p>Aggiungi il primo libro: quello che stai leggendo, uno che ami o uno che vorresti leggere.</p>
+    <a class="btn" href="{{ url_for('libro_nuovo') }}">Aggiungi un libro</a>
+  </section>
+{% else %}
+  <section class="scheda vuoto">
+    <h2>Nessun libro trovato</h2>
+    <p>Prova a cambiare la ricerca o i filtri.</p>
+    <a class="btn btn-secondario" href="{{ url_for('home') }}">Azzera filtri</a>
+  </section>
+{% endif %}
+{% endblock %}

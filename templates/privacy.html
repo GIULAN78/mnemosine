@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titolo %}Privacy · Mnemosine{% endblock %}
+{% block contenuto %}
+<article class="scheda testo-lungo">
+  <h1>Informativa sulla privacy</h1>
+  <p class="tenue">Ultimo aggiornamento: 11 dicembre 2026</p>
+
+  <p>Mnemosine è un'app per tenere l'elenco dei libri letti, da leggere e desiderati. È pubblicata da ALX APPS.</p>
+
+  <h2>Quali dati raccogliamo</h2>
+  <ul>
+    <li><strong>Dati dell'account Google</strong>: indirizzo email, nome e foto del profilo, ricevuti quando accedi con Google. Servono per riconoscerti e mostrare il tuo nome.</li>
+    <li><strong>I contenuti che inserisci</strong>: i libri, i voti, le categorie, le date e le note della tua biblioteca.</li>
+    <li><strong>Un cookie tecnico di sessione</strong>, necessario per tenerti collegato. Non usiamo cookie di profilazione né pubblicità.</li>
+  </ul>
+
+  <h2>Come usiamo i dati</h2>
+  <p>Usiamo i dati solo per far funzionare l'app e mostrarti la tua biblioteca. Non vendiamo né cediamo i tuoi dati a terzi per scopi commerciali.</p>
+
+  <h2>Servizi esterni</h2>
+  <ul>
+    <li><strong>Google</strong>, per l'accesso con il tuo account.</li>
+    <li><strong>Google Books e Open Library</strong>: quando cerchi un libro, il testo della ricerca (titolo, autore o ISBN) viene inviato a questi servizi per ottenere i dati del libro. Non inviamo il tuo nome né la tua email.</li>
+    <li><strong>Google Fonts</strong>: i caratteri tipografici dell'app sono caricati dai server di Google, che ricevono il tuo indirizzo IP per consegnarli.</li>
+    <li><strong>Hosting</strong>: i dati sono conservati su server di un fornitore di hosting cloud.</li>
+  </ul>
+
+  <h2>I tuoi diritti</h2>
+  <p>Puoi scaricare tutti i tuoi dati e puoi eliminare in qualsiasi momento il tuo account, con tutti i dati collegati, dalla pagina Impostazioni. Per ogni richiesta relativa ai tuoi dati personali (accesso, rettifica, cancellazione, opposizione) puoi scrivere al contatto indicato qui sotto.</p>
+
+  <h2>Conservazione</h2>
+  <p>I dati restano finché non elimini l'account.</p>
+
+  <h2>Contatti</h2>
+  <p>{% if email_contatto %}<a href="mailto:{{ email_contatto }}">{{ email_contatto }}</a>{% else %}Il contatto sarà indicato qui.{% endif %}</p>
+</article>
+{% endblock %}

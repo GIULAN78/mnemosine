@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titolo %}Statistiche · Mnemosine{% endblock %}
+{% block contenuto %}
+<h1 class="oro-testo">Statistiche</h1>
+
+{% if totale == 0 %}
+<section class="scheda vuoto">
+  <h2>Ancora nessun dato</h2>
+  <p>Aggiungi qualche libro e qui comparirà la storia delle tue letture.</p>
+  <a class="btn" href="{{ url_for('libro_nuovo') }}">Aggiungi un libro</a>
+</section>
+{% else %}
+<section class="scheda">
+  <div class="numeri">
+    <div class="numero"><b>{{ totale }}</b>libri in biblioteca</div>
+    <div class="numero"><b>{{ letti }}</b>libri letti</div>
+    <div class="numero"><b>{{ pagine_lette }}</b>pagine lette</div>
+    <div class="numero"><b>{{ media_voto if media_voto is not none else '–' }}</b>voto medio</div>
+  </div>
+</section>
+
+<section class="scheda">
+  <h2>Per stato</h2>
+  {% set mx = [(per_stato|map(attribute=2)|max), 1]|max %}
+  {% for k, e, n in per_stato %}
+  <div class="riga-barra"><span>{{ e }}</span><div class="barra"><span style="width: {{ (n * 100 / mx)|round|int }}%"></span></div><span class="n">{{ n }}</span></div>
+  {% endfor %}
+</section>
+
+<section class="scheda">
+  <h2>Per formato</h2>
+  {% set mx = [(per_formato|map(attribute=2)|max), 1]|max %}
+  {% for k, e, n in per_formato %}
+  <div class="riga-barra"><span>{{ e }}</span><div class="barra"><span style="width: {{ (n * 100 / mx)|round|int }}%"></span></div><span class="n">{{ n }}</span></div>
+  {% endfor %}
+</section>
+
+{% if letti_per_anno %}
+<section class="scheda">
+  <h2>Letti per anno</h2>
+  {% set mx = [(letti_per_anno|map(attribute=1)|max), 1]|max %}
+  {% for anno, n in letti_per_anno %}
+  <div class="riga-barra"><span>{{ anno if anno else 'Senza data' }}</span><div class="barra"><span style="width: {{ (n * 100 / mx)|round|int }}%"></span></div><span class="n">{{ n }}</span></div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if media_voto is not none %}
+<section class="scheda">
+  <h2>I tuoi voti</h2>
+  {% set mx = [(distribuzione_voti|map(attribute=1)|max), 1]|max %}
+  {% for v, n in distribuzione_voti %}
+  <div class="riga-barra"><span>{{ '★' * v }}</span><div class="barra"><span style="width: {{ (n * 100 / mx)|round|int }}%"></span></div><span class="n">{{ n }}</span></div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if per_categoria %}
+<section class="scheda">
+  <h2>Letti per categoria</h2>
+  {% set mx = [(per_categoria|map(attribute=1)|max), 1]|max %}
+  {% for nome, n in per_categoria %}
+  <div class="riga-barra"><span>{{ nome }}</span><div class="barra"><span style="width: {{ (n * 100 / mx)|round|int }}%"></span></div><span class="n">{{ n }}</span></div>
+  {% endfor %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

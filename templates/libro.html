@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titolo %}{{ libro.titolo }} · Mnemosine{% endblock %}
+{% block contenuto %}
+<article class="scheda">
+  <div class="dettaglio">
+    <div class="copertina">
+      {% if libro.copertina_url %}<img src="{{ libro.copertina_url }}" alt="Copertina di «{{ libro.titolo }}»" referrerpolicy="no-referrer">{% else %}<span class="copertina-vuota">{{ libro.titolo[:1]|upper }}</span>{% endif %}
+    </div>
+    <div>
+      <h1>{{ libro.titolo }}</h1>
+      <div class="libro-autore">{{ libro.autore or 'Autore sconosciuto' }}</div>
+      <div>
+        <span class="badge stato-{{ libro.stato }}" data-badge-stato>{{ ETICHETTE_STATO[libro.stato] }}</span>
+        <span class="badge">{{ ETICHETTE_FORMATO[libro.formato] }}</span>
+      </div>
+      <div class="stelle" data-libro="{{ libro.id }}" role="group" aria-label="Voto">
+        {% for i in range(1, 6) %}<button type="button" class="stella{{ ' piena' if libro.voto and i <= libro.voto }}" data-valore="{{ i }}" aria-label="{{ i }} stelle">★</button>{% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <label for="stato-dettaglio">Stato</label>
+  <select id="stato-dettaglio" class="stato-rapido" data-libro="{{ libro.id }}">
+    {% for k, e in STATI %}<option value="{{ k }}" {{ 'selected' if k == libro.stato }}>{{ e }}</option>{% endfor %}
+  </select>
+
+  {% if libro.categorie %}<div class="chips" style="margin-top:10px">{% for c in libro.categorie %}<a class="chip" style="--c: {{ c.colore }}; text-decoration:none" href="{{ url_for('home', categoria=c.id) }}">{{ c.nome }}</a>{% endfor %}</div>{% endif %}
+
+  <dl class="meta">
+    {% if libro.data_inizio %}<dt>Iniziato</dt><dd>{{ libro.data_inizio|data_it }}</dd>{% endif %}
+    {% if libro.data_fine %}<dt>Finito</dt><dd>{{ libro.data_fine|data_it }}</dd>{% endif %}
+    {% if libro.pagine %}<dt>Pagine</dt><dd>{{ libro.pagine }}</dd>{% endif %}
+    {% if libro.anno %}<dt>Anno</dt><dd>{{ libro.anno }}</dd>{% endif %}
+    {% if libro.isbn %}<dt>ISBN</dt><dd>{{ libro.isbn }}</dd>{% endif %}
+  </dl>
+
+  {% if libro.note %}<h3>Note e recensione</h3><div class="note">{{ libro.note }}</div>{% endif %}
+
+  {% if alexandria_attiva %}
+  <div class="azioni">
+    {% if libro.alexandria_id %}<a class="btn btn-secondario btn-piccolo" href="{{ link_alexandria_opera(libro) }}" target="_blank" rel="noopener">Apri su Alexandria</a>{% endif %}
+    <a class="btn btn-secondario btn-piccolo" href="{{ link_alexandria_cerca(libro) }}" target="_blank" rel="noopener">Cerca su Alexandria</a>
+  </div>
+  {% endif %}
+
+  <div class="azioni">
+    <a class="btn" href="{{ url_for('libro_modifica', libro_id=libro.id) }}">Modifica</a>
+    <form method="post" action="{{ url_for('libro_elimina', libro_id=libro.id) }}" data-conferma="Rimuovere «{{ libro.titolo }}» dalla biblioteca?">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <button class="btn btn-pericolo" type="submit">Elimina</button>
+    </form>
+  </div>
+</article>
+<p><a class="btn btn-chiaro btn-piccolo" href="{{ url_for('home') }}">← Torna alla biblioteca</a></p>
+{% endblock %}

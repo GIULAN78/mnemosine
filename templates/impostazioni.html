@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titolo %}Impostazioni · Mnemosine{% endblock %}
+{% block contenuto %}
+<h1 class="oro-testo">Impostazioni</h1>
+
+<section class="scheda">
+  <h2>Il tuo account</h2>
+  <p><strong>{{ utente.nome or 'Lettore' }}</strong><br><span class="tenue">{{ utente.email }}</span></p>
+  <form method="post" action="{{ url_for('esci') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <button class="btn btn-secondario" type="submit">Esci</button>
+  </form>
+</section>
+
+{% if alexandria_disponibile %}
+<section class="scheda">
+  <h2>Alexandria</h2>
+  <p class="tenue">Facoltativo. Se attivi il collegamento, sui libri compare la ricerca su Alexandria Digital Library. Mnemosine funziona benissimo anche senza.</p>
+  <form method="post" action="{{ url_for('impostazioni_alexandria') }}">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label class="scelta" style="display:inline-block"><input type="checkbox" name="attivo" value="1" {{ 'checked' if utente.alexandria_attivo }}><span>Collega Mnemosine ad Alexandria</span></label>
+    <div class="azioni"><button class="btn btn-piccolo" type="submit">Salva</button></div>
+  </form>
+</section>
+{% endif %}
+
+<section class="scheda">
+  <h2>Copia di sicurezza</h2>
+  <p class="tenue">Scarica tutta la tua biblioteca in un file, o ripristinala da un file scaricato in precedenza. I libri già presenti non vengono duplicati.</p>
+  <div class="azioni"><a class="btn btn-secondario" href="{{ url_for('esporta') }}">Scarica la biblioteca</a></div>
+  <form method="post" action="{{ url_for('importa') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="file-import">Ripristina da file</label>
+    <input type="file" id="file-import" name="file" accept=".json,application/json" required>
+    <div class="azioni"><button class="btn btn-piccolo" type="submit">Importa</button></div>
+  </form>
+</section>
+
+<section class="scheda">
+  <h2>Elimina l'account</h2>
+  <p class="tenue">Elimina in modo definitivo il tuo account e tutta la tua biblioteca. L'operazione non si può annullare. Per confermare scrivi ELIMINA.</p>
+  <form method="post" action="{{ url_for('account_elimina') }}" data-conferma="Eliminare definitivamente l'account e tutti i tuoi libri?">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="conferma-el">Conferma</label>
+    <input type="text" id="conferma-el" name="conferma" autocomplete="off" required>
+    <div class="azioni"><button class="btn btn-pericolo" type="submit">Elimina account</button></div>
+  </form>
+</section>
+
+<p class="piede"><a href="{{ url_for('privacy') }}">Privacy</a> · <a href="{{ url_for('termini') }}">Termini</a></p>
+{% endblock %}

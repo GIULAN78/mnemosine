@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titolo %}Categorie · Mnemosine{% endblock %}
+{% block contenuto %}
+<h1 class="oro-testo">Categorie</h1>
+
+<section class="scheda">
+  <h2>Nuova categoria</h2>
+  <form method="post" action="{{ url_for('categoria_nuova') }}" id="form-nuova-categoria">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="nc-nome">Nome</label>
+    <input type="text" id="nc-nome" name="nome" maxlength="60" required>
+    <label for="nc-colore">Colore</label>
+    <div class="riga-campo">
+      <input type="color" id="nc-colore" name="colore" value="{{ palette[0] }}">
+      <div class="palette">
+        {% for p in palette %}<button type="button" data-colore="{{ p }}" style="--c: {{ p }}" aria-label="Colore {{ p }}"></button>{% endfor %}
+      </div>
+    </div>
+    <div class="azioni"><button class="btn" type="submit">Crea categoria</button></div>
+  </form>
+</section>
+
+<section class="scheda">
+  <h2>Le tue categorie</h2>
+  {% if righe %}
+  <ul class="elenco-pulito">
+    {% for c, n in righe %}
+    <li class="riga-categoria">
+      <details>
+        <summary><span class="pallino" style="--c: {{ c.colore }}"></span><strong>{{ c.nome }}</strong><span class="conto">{{ n }} {{ 'libro' if n == 1 else 'libri' }}</span></summary>
+        <form method="post" action="{{ url_for('categoria_modifica', categoria_id=c.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <label for="cn-{{ c.id }}">Nome</label>
+          <input type="text" id="cn-{{ c.id }}" name="nome" maxlength="60" required value="{{ c.nome }}">
+          <label for="cc-{{ c.id }}">Colore</label>
+          <input type="color" id="cc-{{ c.id }}" name="colore" value="{{ c.colore }}">
+          <div class="azioni">
+            <button class="btn btn-piccolo" type="submit">Salva</button>
+            <a class="btn btn-secondario btn-piccolo" href="{{ url_for('home', categoria=c.id) }}">Vedi i libri</a>
+          </div>
+        </form>
+        <form method="post" action="{{ url_for('categoria_elimina', categoria_id=c.id) }}" data-conferma="Eliminare la categoria «{{ c.nome }}»? I libri non vengono eliminati.">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <div class="azioni"><button class="btn btn-pericolo btn-piccolo" type="submit">Elimina categoria</button></div>
+        </form>
+      </details>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="tenue">Non ci sono ancora categorie.</p>
+  {% endif %}
+</section>
+{% endblock %}

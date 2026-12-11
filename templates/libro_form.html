@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block titolo %}{{ 'Nuovo libro' if nuovo else 'Modifica libro' }} · Mnemosine{% endblock %}
+{% block contenuto %}
+<h1 class="oro-testo">{{ 'Aggiungi un libro' if nuovo else 'Modifica libro' }}</h1>
+
+{% if errori %}
+<ul class="elenco-errori">{% for e in errori %}<li>{{ e }}</li>{% endfor %}</ul>
+{% endif %}
+
+<section class="scheda" id="ricerca-libri">
+  <h2>Cerca il libro</h2>
+  <p class="tenue">Scrivi titolo, autore o ISBN: Mnemosine compila i dati per te.</p>
+  <div class="riga-campo">
+    <input type="search" id="cerca-q" placeholder="Es. Il nome della rosa" aria-label="Cerca un libro" autocomplete="off">
+    <button class="btn btn-piccolo" type="button" id="cerca-vai">Cerca</button>
+  </div>
+  <div class="azioni" hidden><button class="btn btn-secondario btn-piccolo" type="button" id="scansiona">Scansiona il codice a barre</button></div>
+  <div class="esiti" id="cerca-esiti" aria-live="polite"></div>
+</section>
+
+<form method="post" class="scheda" action="{{ url_for('libro_nuovo') if nuovo else url_for('libro_modifica', libro_id=libro.id) }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <input type="hidden" name="google_id" id="f-google" value="{{ libro.google_id or '' }}">
+  <input type="hidden" name="alexandria_id" id="f-alexandria" value="{{ libro.alexandria_id or '' }}">
+  <input type="hidden" name="copertina_url" id="f-copertina" value="{{ libro.copertina_url or '' }}">
+
+  <img id="anteprima" class="anteprima" alt="Copertina" referrerpolicy="no-referrer" {% if libro.copertina_url %}src="{{ libro.copertina_url }}"{% else %}hidden{% endif %}>
+
+  <label for="f-titolo">Titolo *</label>
+  <input type="text" id="f-titolo" name="titolo" maxlength="300" required value="{{ libro.titolo or '' }}">
+
+  <label for="f-autore">Autore</label>
+  <input type="text" id="f-autore" name="autore" maxlength="300" value="{{ libro.autore or '' }}">
+
+  <span class="etichetta-campo">Formato</span>
+  <div class="scelte">
+    {% for k, e in FORMATI %}
+    <label class="scelta"><input type="radio" name="formato" value="{{ k }}" {{ 'checked' if libro.formato == k }}><span>{{ e }}</span></label>
+    {% endfor %}
+  </div>
+
+  <label for="f-stato">Stato</label>
+  <select id="f-stato" name="stato">
+    {% for k, e in STATI %}<option value="{{ k }}" {{ 'selected' if libro.stato == k }}>{{ e }}</option>{% endfor %}
+  </select>
+
+  <span class="etichetta-campo">Il tuo voto</span>
+  <div class="riga-campo">
+    <div class="voto-input" role="radiogroup" aria-label="Voto da 1 a 5 stelle">
+      {% for i in range(5, 0, -1) %}
+      <input type="radio" name="voto" id="voto-{{ i }}" value="{{ i }}" {{ 'checked' if libro.voto == i }}>
+      <label for="voto-{{ i }}" title="{{ i }} stelle">★</label>
+      {% endfor %}
+    </div>
+    <label class="scelta" style="margin:0"><input type="radio" name="voto" value="" {{ 'checked' if not libro.voto }}><span>Nessun voto</span></label>
+  </div>
+
+  <span class="etichetta-campo">Categorie</span>
+  {% if categorie %}
+  <div class="scelte">
+    {% for c in categorie %}
+    <label class="scelta" style="--c: {{ c.colore }}"><input type="checkbox" name="categorie" value="{{ c.id }}" {{ 'checked' if c.id in selezionate }}><span>{{ c.nome }}</span></label>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <label for="f-nuove">Nuove categorie <span class="tenue">(separate da virgola)</span></label>
+  <input type="text" id="f-nuove" name="nuove_categorie" maxlength="300" placeholder="Es. Viaggi, Cucina">
+
+  <div class="riga-2">
+    <div><label for="f-pagine">Pagine</label><input type="number" id="f-pagine" name="pagine" min="1" max="20000" inputmode="numeric" value="{{ libro.pagine or '' }}"></div>
+    <div><label for="f-anno">Anno</label><input type="number" id="f-anno" name="anno" min="-3000" max="2100" inputmode="numeric" value="{{ libro.anno if libro.anno is not none else '' }}"></div>
+  </div>
+
+  <label for="f-isbn">ISBN</label>
+  <input type="text" id="f-isbn" name="isbn" maxlength="20" inputmode="numeric" value="{{ libro.isbn or '' }}">
+
+  <div class="riga-2">
+    <div><label for="f-inizio">Inizio lettura</label><input type="date" id="f-inizio" name="data_inizio" value="{{ libro.data_inizio.isoformat() if libro.data_inizio else '' }}"></div>
+    <div><label for="f-fine">Fine lettura</label><input type="date" id="f-fine" name="data_fine" value="{{ libro.data_fine.isoformat() if libro.data_fine else '' }}"></div>
+  </div>
+
+  <label for="f-note">Note e recensione</label>
+  <textarea id="f-note" name="note" maxlength="5000">{{ libro.note or '' }}</textarea>
+
+  <div class="azioni">
+    <button class="btn" type="submit">{{ 'Salva nella biblioteca' if nuovo else 'Salva le modifiche' }}</button>
+    <a class="btn btn-secondario" href="{{ url_for('home') if nuovo else url_for('libro_dettaglio', libro_id=libro.id) }}">Annulla</a>
+  </div>
+</form>
+
+<div class="scanner" id="scanner" hidden>
+  <video id="video-scan" playsinline muted></video>
+  <button class="btn" type="button" id="scan-chiudi">Chiudi la fotocamera</button>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titolo %}Errore {{ codice }} · Mnemosine{% endblock %}
+{% block contenuto %}
+<p class="errore-codice oro-testo">{{ codice }}</p>
+<section class="scheda" style="text-align:center">
+  <p>{{ messaggio }}</p>
+  <a class="btn" href="{{ url_for('home') }}">Torna alla biblioteca</a>
+</section>
+{% endblock %}

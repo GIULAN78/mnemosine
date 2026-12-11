@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titolo %}Mnemosine · La biblioteca immateriale{% endblock %}
+{% block contenuto %}
+<section class="hero">
+  <img src="{{ url_for('static', filename='icons/icon-512.png') }}" alt="" width="120" height="120">
+  <h1 class="oro-testo">Mnemosine</h1>
+  <p class="sottotitolo">La memoria di ciò che hai letto, il desiderio di ciò che leggerai.</p>
+</section>
+
+<section class="scheda">
+  <p>Come la madre delle Muse custodiva ogni ricordo, Mnemosine custodisce la tua biblioteca: libri di carta, ebook e audiolibri, tutti in un posto solo.</p>
+  <ul class="funzioni">
+    <li>Segna i libri letti, quelli in corso e quelli da leggere</li>
+    <li>Una wishlist per i libri che desideri</li>
+    <li>Voti a stelle e categorie tutte tue</li>
+    <li>Aggiungi un libro cercando il titolo o scansionando il codice a barre</li>
+  </ul>
+  {% if google_configurato %}
+    <a class="btn btn-blocco" href="{{ url_for('accedi_google') }}">Continua con Google</a>
+  {% else %}
+    <p class="tenue">L'accesso con Google non è ancora configurato su questo server.</p>
+  {% endif %}
+  <p class="tenue" style="margin-top:12px">Continuando accetti i <a href="{{ url_for('termini') }}">Termini</a> e la <a href="{{ url_for('privacy') }}">Privacy</a>.</p>
+</section>
+{% endblock %}

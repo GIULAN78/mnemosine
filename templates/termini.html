@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titolo %}Termini · Mnemosine{% endblock %}
+{% block contenuto %}
+<article class="scheda testo-lungo">
+  <h1>Termini di utilizzo</h1>
+  <p class="tenue">Ultimo aggiornamento: 11 dicembre 2026</p>
+
+  <h2>Il servizio</h2>
+  <p>Mnemosine è un'app gratuita per catalogare i propri libri, con voti, categorie e una lista dei desideri. Non ospita né distribuisce libri o altri contenuti protetti da diritto d'autore: conserva soltanto i dati che inserisci tu e le informazioni bibliografiche che trova nelle ricerche.</p>
+
+  <h2>Il tuo account</h2>
+  <p>Accedi con il tuo account Google. Sei responsabile dell'uso del tuo account e dei contenuti che inserisci. Non usare l'app per attività illecite o per inserire contenuti che violano i diritti altrui.</p>
+
+  <h2>I tuoi dati</h2>
+  <p>La tua biblioteca è tua: puoi scaricarla e puoi eliminare il tuo account quando vuoi dalla pagina Impostazioni. Come trattiamo i dati è spiegato nella <a href="{{ url_for('privacy') }}">informativa sulla privacy</a>.</p>
+
+  <h2>Disponibilità e limitazione di responsabilità</h2>
+  <p>Il servizio è offerto così com'è, senza garanzie di funzionamento continuo. Ti consigliamo di scaricare ogni tanto una copia della tua biblioteca. Le informazioni sui libri provengono da servizi esterni e possono contenere errori.</p>
+
+  <h2>Modifiche</h2>
+  <p>Possiamo aggiornare questi termini; la versione in vigore è sempre quella pubblicata in questa pagina.</p>
+
+  <h2>Contatti</h2>
+  <p>{% if email_contatto %}<a href="mailto:{{ email_contatto }}">{{ email_contatto }}</a>{% else %}Il contatto sarà indicato qui.{% endif %}</p>
+</article>
+{% endblock %}
